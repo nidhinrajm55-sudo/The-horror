@@ -18,5 +18,26 @@
 <div id="cover" class="screen"><div class="screenCard titleCard"><div class="eyebrow">A FIRST-PERSON STEALTH HORROR · 3D EDITION</div><h1>Behind<br><em>the Apron.</em></h1><p>Hollow House has a perfect reputation. Its owner, Arthur Voss, has a better one. You are here under a borrowed name. Find the records connecting him to the missing people of Briar Lane — and leave before he discovers what you know.</p><p class="storyLine">Keep your cover. Search after dark. If Voss hears you, he will come looking.</p><button id="startButton">Enter Hollow House <span>↗</span></button><div class="controls"><span>W A S D</span> MOVE <span>SHIFT</span> SNEAK <span>CTRL</span> SPRINT <span>E</span> INTERACT <span>F</span> FLASHLIGHT <span>TAB</span> JOURNAL <span>ESC</span> PAUSE</div><div class="fineprint">HEADPHONES RECOMMENDED · DESKTOP EXPERIENCE</div></div></div>
 <div id="ending" class="screen hidden"><div class="screenCard"><div class="eyebrow" id="endingEyebrow">CASE FILE 07</div><h2 id="endingTitle">The truth gets out.</h2><p id="endingText"></p><div class="statsLine" id="endingStats"></div><button id="againButton">Play again</button></div></div>
 <div id="mobileControls" class="hidden"><div id="joystick"><div id="stick"></div></div><button id="mobileInteract">E</button><button id="mobileFlash">F</button><button id="mobileCrouch">SNEAK</button></div>
+<p id="bootStatus" role="status" aria-live="polite"></p>
+<script>
+(()=> {
+  const boot = window.__HOLLOW_HOUSE_BOOT__ = { start: null, requested: false };
+  const status = message => {
+    const node = document.getElementById('bootStatus');
+    if (node) node.textContent = message;
+  };
+  document.getElementById('startButton')?.addEventListener('click', () => {
+    if (typeof boot.start === 'function') boot.start();
+    else { boot.requested = true; status('The house is still loading. Starting as soon as the 3D scene is ready…'); }
+  });
+  window.addEventListener('error', event => {
+    status('The 3D scene failed to initialize: ' + (event.message || 'unknown browser error') + '. Reload the page; if it repeats, send this message to the developer.');
+  });
+  window.addEventListener('unhandledrejection', event => {
+    const reason = event.reason;
+    status('A game resource failed: ' + (reason?.message || String(reason)) + '. Check the network connection and reload.');
+  });
+})();
+</script>
 <script type="module" src="./src/game.js"></script>
 </body></html>
