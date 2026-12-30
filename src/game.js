@@ -9,11 +9,11 @@ const M={plaster:mat(0x393b39),panel:mat(0x30231c),dark:mat(0x191e20),floor:mat(
 const colliders=[],interactables=[],flickers=[];
 function cube(x,y,z,w,h,d,ma,solid=true,name=''){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ma);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;o.name=name;scene.add(o);if(solid){o.updateMatrixWorld(true);colliders.push(new THREE.Box3().setFromObject(o))}return o}
 function light(x,y,z,color,intensity,dist,shadow=false){const l=new THREE.PointLight(color,intensity,dist,2);l.position.set(x,y,z);l.castShadow=shadow;scene.add(l);return l}
-function room(x,z,w,d){cube(x,-.16,z,w,.32,d,M.floor,false);cube(x,3.32,z,w,.18,d,M.dark,false);cube(x,1.65,z-d/2,w,3.3,.22,M.plaster);cube(x,1.65,z+d/2,w,3.3,.22,M.plaster);cube(x-w/2,1.65,z,.22,3.3,d,M.plaster);cube(x+w/2,1.65,z,.22,3.3,d,M.plaster)}
+function room(x,z,w,d){cube(x,-.16,z,w,.32,d,M.floor,false);cube(x,3.32,z,w,.18,d,M.dark,false);const gap=3.2,seg=(w-gap)/2,side=(d-gap)/2;for(const zz of [z-d/2,z+d/2]){cube(x-w/2+seg/2,1.65,zz,seg,3.3,.22,M.plaster);cube(x+w/2-seg/2,1.65,zz,seg,3.3,.22,M.plaster);cube(x,2.85,zz,gap,.3,.22,M.plaster)}for(const xx of [x-w/2,x+w/2]){cube(xx,1.65,z-d/2+side/2,.22,3.3,side,M.plaster);cube(xx,1.65,z+d/2-side/2,.22,3.3,side,M.plaster);cube(xx,2.85,z,.22,.3,gap,M.plaster)}}
 // Five connected manor rooms. Wide door openings connect the rooms.
 room(0,0,12,12);room(0,-13,12,12);room(13,0,12,12);room(-13,0,12,12);room(0,13,12,12);
 cube(-4.4,1.6,-6.08,3.2,3.2,.22,M.plaster);cube(4.4,1.6,-6.08,3.2,3.2,.22,M.plaster);
-cube(6.05,1.6,-2.5,.2,3.2,7,M.plaster);cube(-6.05,1.6,2.4,.2,3.2,7,M.plaster);
+
 cube(-3.8,1.6,6.05,4.2,3.2,.22,M.plaster);cube(4.2,1.6,6.05,3.6,3.2,.22,M.plaster);
 // Entrance door and timber wall panels.
 cube(0,1.3,5.9,1.3,2.6,.18,M.panel,false,'front entrance');for(const x of [-5,-3,-1,1,3,5])cube(x,.8,5.82,.08,1.6,.12,M.panel,false);
