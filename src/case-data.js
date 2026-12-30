@@ -14,7 +14,7 @@ export const CLUE_ANCHORS=[
 ];
 const E=(id,source,detail,kind='record')=>({id,source,detail,kind});
 const C=(id,name,detail,evidence)=>({id,name,detail,evidence});
-const make=(id,killer,motive,timeline,clues,proof,contradictions,redHerrings,exclusions)=>({id,killerId:killer,motive,timeline,clues,proof,contradictions,redHerrings,exclusions});
+const make=(id,killer,motive,timeline,clues,proof,contradictions,redHerrings,exclusions)=>{const proofIds=new Set(Object.values(proof).flat());for(const clue of clues)for(const item of clue.evidence)if(proofIds.has(item.id))item.suspectId=killer;return {id,killerId:killer,motive,timeline,clues,proof,contradictions,redHerrings,exclusions};};
 export const CASES=[
 make('master-key','voss','Lenora found duplicate delivery records and planned to expose Voss’s stock operation.',[
 ['10:55 PM','June copies the second accounts and hides Lenora’s letter.'],
