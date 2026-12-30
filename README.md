@@ -40,6 +40,6 @@ Complete three household duties to protect your cover, then search the house for
 
 A GitHub Actions workflow publishes the static game to GitHub Pages on pushes to the default branch. In repository Settings → Pages, select GitHub Actions as the deployment source if needed.
 
-## Assets
+## Assets and production integration
 
-The environment, character silhouette, sound synthesis and gameplay code are procedurally created for this prototype. Three.js is loaded from its public CDN distribution. Before a final competition release, replace the procedural placeholder geometry with properly licensed authored character models, textures and sound assets.
+The environment, character fallback, sound synthesis and gameplay code are procedurally created for this prototype. The runtime can load an authored `assets/arthur-voss.glb` with idle/walk/run clips and recognised facial morph targets; it falls back to the procedural character if the file is not present. HRTF positional enemy breathing is included. See [assets/README.md](assets/README.md) for the model, PBR environment, mocap, voice recording and licensing specifications. No third-party photorealistic model, motion-capture performance or recorded voice is bundled; those require sourced or commissioned assets with redistribution rights. Three.js is loaded from its public CDN distribution.
