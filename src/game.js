@@ -7,6 +7,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
 import { createNavigationGrid, findPath, nearestWalkable, isPositionBlocked } from './navigation.js';
 import { roomWallBoxes, OUTER_DOOR_SEALS, KITCHEN_CABINET, VOSS_PATROL_POINTS } from './level-geometry.js';
 import { canGrabPlayer } from './stealth-rules.js';
+import { chooseCase, CLUE_ANCHORS } from './case-data.js';
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x090d10);scene.fog=new THREE.FogExp2(0x090d10,.019);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,100);camera.rotation.order='YXZ';camera.position.set(0,1.68,9);
@@ -57,14 +58,9 @@ cube(-3.9,1.4,9.9,2.4,2.8,.16,M.iron,false);const warning=light(-3.9,2.65,10.4,0
 // Window panes and sconces.
 for(const [x,z] of [[-5,-5],[5,-5],[10,0],[-10,0]]){cube(x,2.05,z,.1,1.45,2.1,M.glass,false);cube(x,2.05,z,.13,.08,2.2,M.brass,false)}
 for(const [x,z] of [[-5,0],[5,0],[0,-5],[0,5],[10,-5],[-10,-4],[-14,1],[14,1]]){cube(x,2.25,z,.25,.38,.18,M.brass,false);const l=light(x,2.15,z,0xffad68,.58,5,true);flickers.push({light:l,base:.58})}
-// Evidence clues are physical props the player can inspect.
-const clues=[
-{id:'ledger',name:'The delivery ledger',room:'Study',at:[-10.7,1.92,-.5],detail:'A duplicate ledger records deliveries after the shop had closed. The initials beside each entry match three people reported missing on Briar Lane.'},
-{id:'watch',name:'Lenora’s pocket watch',room:'Dining room',at:[-.8,1.08,-.3],detail:'The engraved initials L.P. belong to Lenora Pike, the former housekeeper. The watch stopped on the date Voss said she had left town.'},
-{id:'receipt',name:'After-hours receipt',room:'Kitchen',at:[10.7,1.83,-.2],detail:'A cash delivery was signed for at 2:13 AM. The signature is Arthur Voss’s, despite his statement that the shop was closed.'},
-{id:'photo',name:'The market photograph',room:'Dining room',at:[-4.5,2.65,-4.05],detail:'Lenora stands in the cold-room doorway. The photograph was taken two days after Voss claimed she had resigned.'},
-{id:'crate',name:'The sealed crate',room:'Cold room',at:[-3.9,1.72,15.35],detail:'Inside are a missing porter’s coat, a house key and a folded note: “He keeps the names in the red book.”'}
-];
+// Each new run selects one authored case. All five clues reuse the real prop anchors.
+const activeCase=chooseCase();
+const clues=activeCase.clues.map(c=>{const anchor=CLUE_ANCHORS.find(a=>a.id===c.id);return {...anchor,name:c.name,detail:c.detail};});
 for(const c of clues){let o;if(c.id==='watch'){o=new THREE.Mesh(new THREE.TorusGeometry(.16,.045,8,24),M.brass)}else if(c.id==='crate'){o=new THREE.Mesh(new THREE.BoxGeometry(.56,.56,.5),M.cloth)}else if(c.id==='photo'){o=new THREE.Mesh(new THREE.BoxGeometry(.58,.48,.055),M.paper)}else{o=new THREE.Mesh(new THREE.BoxGeometry(.48,.05,.34),M.paper)}o.position.set(...c.at);o.castShadow=true;scene.add(o);c.mesh=o;interactables.push({kind:'clue',data:c,mesh:o,range:2.55})}
 const chores=[{name:'Wash the dishes',at:[10.6,1.9,-.2],detail:'The plates are stacked and the sink is clean.'},{name:'Sort the pantry',at:[15.2,1.1,2.5],detail:'The jars and tins are back in their labelled places.'},{name:'Prepare the guest room',at:[-13,1.4,2.4],detail:'The bed is made and the room is presentable.'}];
 for(const c of chores){c.mesh=cube(...c.at,.28,.13,.28,M.brass,false);interactables.push({kind:'chore',data:c,mesh:c.mesh,range:2.5})}
