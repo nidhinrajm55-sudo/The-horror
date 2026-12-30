@@ -1,0 +1,43 @@
+# Behind the Apron — Hollow House (3D)
+
+A first-person stealth-investigation horror game for modern browsers. The project is a static website: Three.js is loaded from jsDelivr and no build step is required.
+
+## Run locally
+
+Serve this folder over HTTP (ES modules do not work reliably from file URLs):
+
+```bash
+python3 -m http.server 8080
+```
+
+Open http://localhost:8080.
+
+## Controls
+
+- WASD / arrows: move
+- Mouse: look (click the scene to recapture pointer)
+- Shift: sneak quietly
+- E: interact with clues, chores and exit
+- F: toggle flashlight
+- Tab: evidence journal
+- Esc: pause / release pointer
+
+Touch devices include an on-screen movement pad and action buttons. Desktop with headphones is recommended.
+
+## Game loop
+
+Complete three household duties to protect your cover, then search the house for evidence. Arthur Voss patrols, investigates loud footsteps, sees the player in his field of view, searches the last known location and pursues when alerted. Collect at least three of five clues and escape through the front entrance. Suspicion rises when the player is detected and falls slowly while the house is calm.
+
+## Project structure
+
+- `index.html` — game shell, HUD and menus
+- `styles.css` — responsive cinematic interface
+- `src/game.js` — Three.js scene, controls, AI, interactions and procedural audio
+
+## Deployment
+
+A GitHub Actions workflow publishes the static game to GitHub Pages on pushes to the default branch. In repository Settings → Pages, select GitHub Actions as the deployment source if needed.
+
+## Assets
+
+The environment, character silhouette, sound synthesis and gameplay code are procedurally created for this prototype. Three.js is loaded from its public CDN distribution. Before a final competition release, replace the procedural placeholder geometry with properly licensed authored character models, textures and sound assets.
