@@ -12,6 +12,8 @@ function light(x,y,z,color,intensity,dist,shadow=false){const l=new THREE.PointL
 function room(x,z,w,d){cube(x,-.16,z,w,.32,d,M.floor,false);cube(x,3.32,z,w,.18,d,M.dark,false);const gap=3.2,seg=(w-gap)/2,side=(d-gap)/2;for(const zz of [z-d/2,z+d/2]){cube(x-w/2+seg/2,1.65,zz,seg,3.3,.22,M.plaster);cube(x+w/2-seg/2,1.65,zz,seg,3.3,.22,M.plaster);cube(x,2.85,zz,gap,.3,.22,M.plaster)}for(const xx of [x-w/2,x+w/2]){cube(xx,1.65,z-d/2+side/2,.22,3.3,side,M.plaster);cube(xx,1.65,z+d/2-side/2,.22,3.3,side,M.plaster);cube(xx,2.85,z,.22,.3,gap,M.plaster)}}
 // Five connected manor rooms. Wide door openings connect the rooms.
 room(0,0,12,12);room(0,-13,12,12);room(13,0,12,12);room(-13,0,12,12);room(0,13,12,12);
+// Seal the four exterior exits; only the front door is a valid escape route.
+cube(0,1.65,-19,3.2,3.3,.24,M.plaster);cube(19,1.65,0,.24,3.3,3.2,M.plaster);cube(-19,1.65,0,.24,3.3,3.2,M.plaster);cube(0,1.65,19,3.2,3.3,.24,M.plaster);
 cube(-4.4,1.6,-6.08,3.2,3.2,.22,M.plaster);cube(4.4,1.6,-6.08,3.2,3.2,.22,M.plaster);
 
 cube(-3.8,1.6,6.05,4.2,3.2,.22,M.plaster);cube(4.2,1.6,6.05,3.6,3.2,.22,M.plaster);
