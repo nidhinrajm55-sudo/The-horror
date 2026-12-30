@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "policy": "Only CC0 assets are listed. Runtime URLs point to the original asset hosts; the GLB binaries have not been copied into this repository.",
+  "character": {
+    "name": "Man Base Mesh (rigged)",
+    "creator": "Grab3D",
+    "license": "CC0-1.0",
+    "sourcePage": "https://grab3d.com/models/characters/man-base-character/",
+    "runtimeUrl": "https://grab3d.com/dl/man-base-character-rigged/man-base-character-rigged.glb",
+    "format": "glTF 2.0 binary",
+    "approximateSize": "11 MB",
+    "features": ["PBR materials", "rigged humanoid", "walk animation", "run animation"],
+    "dimensionsMetres": [1.08, 0.34, 1.8],
+    "integration": "Loaded by src/game.js as Arthur Voss. Existing procedural fallback remains if the remote asset cannot load."
+  },
+  "environment": {
+    "name": "Mediterranean Villa 3D Model",
+    "creator": "Innerscene",
+    "license": "CC0-1.0",
+    "sourcePage": "https://www.innerscene.com/tools/library/3d-parts/mediterranean-villa-3d-model-4658fb1b",
+    "downloadEndpoint": "https://www.innerscene.com/api/library/mediterranean-villa-3d-model-4658fb1b/download",
+    "format": "glTF 2.0 binary",
+    "approximateSize": "12.8 MB",
+    "dimensionsMetres": [17.5, 15.5, 8.714],
+    "integration": "Selected as the production environment source. It is not yet wired into the playable level: the authored villa floor plan must be mapped to player spawn, room navigation, collision, evidence and chore coordinates before procedural geometry can safely be removed."
+  }
+}
