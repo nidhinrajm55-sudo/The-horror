@@ -17,6 +17,8 @@ Open http://localhost:8080.
 - WASD / arrows: move
 - Mouse: look (click the scene to recapture pointer)
 - Shift: sneak quietly
+- Ctrl: sprint (uses stamina)
+- E near a wardrobe or pantry cupboard: hide; E again to emerge
 - E: interact with clues, chores and exit
 - F: toggle flashlight
 - Tab: evidence journal
@@ -26,7 +28,7 @@ Touch devices include an on-screen movement pad and action buttons. Desktop with
 
 ## Game loop
 
-Complete three household duties to protect your cover, then search the house for evidence. Arthur Voss patrols, investigates loud footsteps, sees the player in his field of view, searches the last known location and pursues when alerted. Collect at least three of five clues and escape through the front entrance. Suspicion rises when the player is detected and falls slowly while the house is calm.
+Complete three household duties to protect your cover, then search the house for evidence. Arthur Voss patrols, investigates loud footsteps, sees the player in his field of view, searches the last known location and pursues when alerted. Hide in the study wardrobe or pantry cupboard to break line of sight. Sprinting consumes stamina and makes more noise; sneaking is slower and quieter. Cinematic bloom, procedural surface maps, first-person head motion, character movement and heartbeat cues reinforce the atmosphere. Collect at least three of five clues and escape through the front entrance. Suspicion rises when the player is detected and falls slowly while the house is calm.
 
 ## Project structure
 
