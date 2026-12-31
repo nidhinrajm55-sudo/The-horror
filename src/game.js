@@ -11,94 +11,22 @@ import { chooseCase, CLUE_ANCHORS, SUSPECTS } from './case-data.js';
 import { boardCards, addBoardLink, dialogueResponse, questionResponse } from './investigation.js';
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ebbd0);scene.fog=new THREE.FogExp2(0x9ebbd0,.0045);
-const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,100);camera.rotation.order='YXZ';camera.position.set(0,1.68,3.8);camera.rotation.set(0,0,0);
+const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,100);camera.rotation.order='YXZ';camera.position.set(0,1.68,9);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.48;$('game').appendChild(renderer.domElement);
 const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.14,.48,.86));composer.addPass(new OutputPass());
-scene.add(new THREE.HemisphereLight(0xf1f7ff,0x988b75,4.2));scene.add(new THREE.AmbientLight(0xffffff,2.0));const sun=new THREE.DirectionalLight(0xffedcf,3.2);sun.position.set(-12,22,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-24;sun.shadow.camera.right=24;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xf1f7ff,0x988b75,3.1));scene.add(new THREE.AmbientLight(0xffffff,1.05));const sun=new THREE.DirectionalLight(0xffedcf,4.0);sun.position.set(-12,22,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-24;sun.shadow.camera.right=24;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;scene.add(sun);
 const mat=(c,r=.82,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 function surfaceTexture(base,grain=false){const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);let seed=9173;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=0;i<14000;i++){const v=Math.floor(rand()*42),a=.025+rand()*.12;ctx.fillStyle=rand()>.5?'rgba(255,235,200,'+a+')':'rgba(0,0,0,'+a+')';if(grain){const y=rand()*512;ctx.fillRect(0,y,512,rand()*2+0.4)}else ctx.fillRect(rand()*512,rand()*512,rand()*3+1,rand()*3+1)}if(grain){for(let i=0;i<34;i++){ctx.strokeStyle='rgba(10,5,2,.12)';ctx.lineWidth=1+rand()*2;ctx.beginPath();const y=rand()*512;ctx.moveTo(0,y);ctx.bezierCurveTo(130,y-12,360,y+16,512,y+rand()*8);ctx.stroke()}}const t=new THREE.CanvasTexture(canvas);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
-const plasterMap=surfaceTexture('#c0b9aa'),woodMap=surfaceTexture('#806044',true),floorMap=surfaceTexture('#aaa08e');
-function makeReliefMap(grain=false){
- const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),im=x.createImageData(512,512);let seed=78431;
- const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- for(let y=0;y<512;y++)for(let xx=0;xx<512;xx++){const i=(y*512+xx)*4;let v=128;
- if(grain){const wave=Math.sin(y*.19+Math.sin(xx*.018)*2)*13;v+=wave+(rnd()-.5)*12}
- else {const vein=Math.sin(xx*.075+Math.sin(y*.035)*2)*7;v+=vein+(rnd()-.5)*17}
- im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}
- x.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.NoColorSpace;t.anisotropy=8;return t
-}
+const plasterMap=surfaceTexture('#aaa69b'),woodMap=surfaceTexture('#806044',true),floorMap=surfaceTexture('#918675');
 function surfaceDetailTexture(grain=false){const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d'),image=ctx.createImageData(512,512);let seed=43129;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=0;i<image.data.length;i+=4){const n=Math.floor(118+rand()*112),v=grain?Math.max(65,Math.min(245,n+(rand()-.5)*24)):n;image.data[i]=image.data[i+1]=image.data[i+2]=v;image.data[i+3]=255}ctx.putImageData(image,0,0);const t=new THREE.CanvasTexture(canvas);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.NoColorSpace;t.anisotropy=8;return t}
-const M={plaster:mat(0xc4beb0),panel:mat(0x76583e),dark:mat(0x343638),floor:mat(0xa99b82),rug:mat(0x59413a),brass:mat(0x927344,.32,.68),paper:mat(0xd8c9aa),iron:mat(0x252a2c,.35,.75),glass:mat(0x7896a0,.2,.22),cloth:mat(0x918675),tile:mat(0x777b78),skin:mat(0x81796c),suit:mat(0x242322)};
+const M={plaster:mat(0xaaa69a),panel:mat(0x59402e),dark:mat(0x343638),floor:mat(0x81745f),rug:mat(0x59413a),brass:mat(0x927344,.32,.68),paper:mat(0xd8c9aa),iron:mat(0x252a2c,.35,.75),glass:mat(0x7896a0,.2,.22),cloth:mat(0x918675),tile:mat(0x777b78),skin:mat(0x81796c),suit:mat(0x242322)};
 const colliders=[],interactables=[],flickers=[];
-const plasterDetail=surfaceDetailTexture(false),woodDetail=surfaceDetailTexture(true),floorDetail=surfaceDetailTexture(false);const plasterRelief=makeReliefMap(false),woodRelief=makeReliefMap(true),stoneRelief=makeReliefMap(false);M.plaster.map=plasterMap;M.plaster.roughnessMap=plasterDetail;M.plaster.bumpMap=plasterRelief;M.plaster.bumpScale=.055;M.plaster.normalMap=plasterRelief;M.plaster.normalScale.set(.32,.32);M.panel.map=woodMap;M.panel.roughnessMap=woodDetail;M.panel.bumpMap=woodRelief;M.panel.bumpScale=.045;M.panel.normalMap=woodRelief;M.panel.normalScale.set(.42,.42);M.floor.map=floorMap;M.floor.roughnessMap=floorDetail;M.floor.bumpMap=stoneRelief;M.floor.bumpScale=.035;M.floor.normalMap=stoneRelief;M.floor.normalScale.set(.28,.28);
+const plasterDetail=surfaceDetailTexture(false),woodDetail=surfaceDetailTexture(true),floorDetail=surfaceDetailTexture(false);M.plaster.map=plasterMap;M.plaster.roughnessMap=plasterDetail;M.plaster.bumpMap=plasterDetail;M.plaster.bumpScale=.022;M.panel.map=woodMap;M.panel.roughnessMap=woodDetail;M.panel.bumpMap=woodDetail;M.panel.bumpScale=.032;M.floor.map=floorMap;M.floor.roughnessMap=floorDetail;M.floor.bumpMap=floorDetail;M.floor.bumpScale=.018;
 function cube(x,y,z,w,h,d,ma,solid=true,name=''){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ma);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;o.name=name;scene.add(o);if(solid){o.updateMatrixWorld(true);colliders.push(new THREE.Box3().setFromObject(o))}return o}
 function light(x,y,z,color,intensity,dist,shadow=false){const l=new THREE.PointLight(color,intensity,dist,2);l.position.set(x,y,z);l.castShadow=shadow;scene.add(l);return l}
-// Reliable daylight fill inside every enclosed room; sunlight alone cannot illuminate rooms through solid walls.
-for(const [x,z] of [[0,0],[0,-13],[13,0],[-13,0],[0,13]]){const fill=new THREE.PointLight(0xffedcf,8.5,19,1.35);fill.position.set(x,2.65,z);scene.add(fill)}
-function room(x,z,w,d){cube(x,-.16,z,w,.32,d,M.floor,false);for(const b of roomWallBoxes(x,z,w,d))cube(b.x,b.y,b.z,b.w,b.h,b.d,M.plaster,true,b.role)}
+function room(x,z,w,d){cube(x,-.16,z,w,.32,d,M.floor,false);cube(x,3.32,z,w,.18,d,M.dark,false);for(const b of roomWallBoxes(x,z,w,d))cube(b.x,b.y,b.z,b.w,b.h,b.d,M.plaster,true,b.role)}
 // Five connected manor rooms. Wide door openings connect the rooms.
 room(0,0,12,12);room(0,-13,12,12);room(13,0,12,12);room(-13,0,12,12);room(0,13,12,12);
- // Hand-built manor architecture: sculpted stone piers, mouldings, panelled walls and deep window surrounds.
- const stone= new THREE.MeshStandardMaterial({color:0xb7b1a4,roughness:.88,bumpMap:stoneRelief,bumpScale:.065,normalMap:stoneRelief,normalScale:new THREE.Vector2(.38,.38)});
- const trim= new THREE.MeshStandardMaterial({color:0xddd2bd,roughness:.72});
- const darkOak=new THREE.MeshStandardMaterial({color:0x4a3021,roughness:.56,map:woodMap,bumpMap:woodRelief,bumpScale:.035});
- function cylinderBetween(x,y,z,r1,r2,h,material,radial=20){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,radial),material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh}
- function beam(x,y,z,w,h,d,material){return cube(x,y,z,w,h,d,material,false)}
- // Continuous skirting and crown moulding articulate every room perimeter.
- for(const [rx,rz] of [[0,0],[0,-13],[13,0],[-13,0],[0,13]]){
-  for(const side of [-1,1]){
-   beam(rx+side*5.82,.19,rz, .16,.28,11.55,darkOak);
-   beam(rx+side*5.82,3.08,rz,.24,.22,11.6,trim);
-   beam(rx,3.08,rz+side*5.82,11.6,.22,.24,trim);
-   beam(rx, .19,rz+side*5.82,11.55,.28,.16,darkOak);
-  }
-  // Shallow raised wall panels with layered rails; these read as joinery, not primitive blocks.
-  for(let i=0;i<4;i++){
-   const px=rx-4.45+i*2.95;
-   // Keep the central 3.2 m passage clear; never place decorative panels across a doorway.
-   if(Math.abs(px)<2.0) continue;
-   for(const side of [-1,1]){
-    const z=rz+side*5.84;
-    beam(px,1.42,z,2.25,1.72,.075,darkOak);
-    beam(px,1.42,z-side*.045,2.08,1.54,.045,trim);
-    beam(px,1.42,z-side*.075,1.96,1.42,.035,darkOak);
-   }
-  }
-  // Corner pilasters with turned capitals and bases.
-  for(const sx of [-1,1])for(const sz of [-1,1]){
-   const x=rx+sx*5.55,z=rz+sz*5.55;
-   cube(x,1.55,z,.28,2.75,.28,stone,false);
-   cube(x,2.98,z,.62,.18,.62,trim,false);
-   cube(x,.2,z,.58,.22,.58,trim,false);
-   for(let k=0;k<5;k++)cube(x,1.15+k*.32,z,.34,.035,.34,darkOak,false);
-  }
- }
- // Tall, fluted columns and carved capitals frame the principal hall.
- for(const [x,z] of [[-3.5,-3.65],[3.5,-3.65],[-3.5,3.65],[3.5,3.65]]){
-  cylinderBetween(x,1.48,z,.22,.31,2.55,stone,24);
-  cylinderBetween(x,.22,z,.43,.43,.22,trim,24);
-  cylinderBetween(x,2.83,z,.4,.3,.22,trim,24);
-  cylinderBetween(x,2.98,z,.34,.25,.12,stone,24);
-  for(let a=0;a<12;a++){const ang=a*Math.PI/6;const rib=cylinderBetween(x+Math.cos(ang)*.255,1.5,z+Math.sin(ang)*.255,.018,.018,2.25,trim,6);rib.castShadow=false}
- }
- // Layered door casings and transoms.
- for(const [x,z,axis] of [[0,5.73,'front'],[0,-5.73,'back'],[5.73,0,'side'],[-5.73,0,'side']]){
-  if(axis==='front'||axis==='back'){
-   for(const sx of [-1,1]){beam(x+sx*.92,1.45,z,.16,2.9,.22,trim);beam(x+sx*1.08,1.45,z,.07,2.9,.28,darkOak)}
-   beam(x,2.95,z,2.05,.2,.28,trim);beam(x,3.08,z,2.2,.08,.32,darkOak);
-  }
- }
- // Deep timber window surrounds and mullions catch the daylight.
- for(const [x,z,rot] of [[-5,-5,0],[5,-5,0],[10,0,Math.PI/2],[-10,0,Math.PI/2]]){
-  const frame=new THREE.Group();frame.position.set(x,2.05,z);frame.rotation.y=rot;scene.add(frame);
-  const sideMat=darkOak;
-  for(const sx of [-1,1]){const jamb=new THREE.Mesh(new THREE.BoxGeometry(.16,1.75,.22),sideMat);jamb.position.set(sx*1.08,0,0);jamb.castShadow=true;frame.add(jamb)}
-  for(const yy of [-.88,.88]){const rail=new THREE.Mesh(new THREE.BoxGeometry(2.32,.16,.24),trim);rail.position.y=yy;rail.castShadow=true;frame.add(rail)}
-  for(const xx of [-.36,.36]){const mull=new THREE.Mesh(new THREE.BoxGeometry(.065,1.55,.1),trim);mull.position.x=xx;frame.add(mull)}
-  const cross=new THREE.Mesh(new THREE.BoxGeometry(2.05,.07,.1),trim);frame.add(cross);
-  const sill=new THREE.Mesh(new THREE.BoxGeometry(2.55,.16,.48),stone);sill.position.set(0,-.98,.08);sill.castShadow=true;frame.add(sill);
- }
-
 // Properly floored, enclosed short connectors join the five room doorways.
 cube(0,-.16,-6.5,3.2,.32,1.2,M.floor,false);cube(0,-.16,6.5,3.2,.32,1.2,M.floor,false);
 cube(-6.5,-.16,0,1.2,.32,3.2,M.floor,false);cube(6.5,-.16,0,1.2,.32,3.2,M.floor,false);
@@ -111,8 +39,7 @@ cube(-4.4,1.6,-6.08,3.2,3.2,.22,M.plaster);cube(4.4,1.6,-6.08,3.2,3.2,.22,M.plas
 cube(-3.8,1.6,6.05,4.2,3.2,.22,M.plaster);cube(4.2,1.6,6.05,3.6,3.2,.22,M.plaster);
 // Entrance door and timber wall panels.
 cube(0,1.3,5.9,1.3,2.6,.18,M.panel,false,'front entrance');for(const x of [-5,-3,-1,1,3,5])cube(x,.8,5.82,.08,1.6,.12,M.panel,false);
-// Side-wall panelling must stop before the central room-to-room opening (z = 0).
-for(const z of [-4,-2,2,4]){cube(-5.83,1,z,.12,2,.95,M.panel,false);cube(5.83,1,z,.12,2,.95,M.panel,false)}
+for(const z of [-4,-2,0,2,4]){cube(-5.83,1,z,.12,2,.95,M.panel,false);cube(5.83,1,z,.12,2,.95,M.panel,false)}
 // Dining room.
 cube(0,.02,0,7,.025,5,M.rug,false);cube(-.8,.95,-.3,3.7,.18,1.7,M.panel);for(const x of [-2.3,.7])for(const z of [-.9,.3])cube(x,.46,z,.15,.9,.15,M.dark);
 for(const [x,z] of [[-2.8,-.2],[1.2,-.2],[-2.8,1.5],[1.2,1.5]]){cube(x,.5,z,.65,.9,.65,M.panel);cube(x,1,z,.72,.15,.72,M.cloth)}
@@ -263,7 +190,7 @@ if(!blocked(camera.position.x,nextZ,0,1.8,.32))camera.position.z=nextZ;state.sta
 camera.position.y=1.68+(!state.hidden&&move.lengthSq()&&state.started?Math.sin(state.elapsed*11)*.025:0);near=nearest();$('staminaValue').textContent=Math.round(state.stamina)+'%';$('staminaBar').style.width=state.stamina+'%';if(state.hidden){$('interactHint').textContent='[ E ] Leave hiding place';$('interactHint').classList.add('visible')}else if(near){$('interactHint').textContent='[ E ] '+(near.kind==='clue'?'Investigate':near.kind==='chore'?'Complete duty':near.kind==='hide'?'Hide':near.kind==='suspect'?'Talk':'Escape')+' · '+near.data.name;$('interactHint').classList.add('visible')}else $('interactHint').classList.remove('visible');
 updateAI(dt);if(state.suspicion>0&&state.ai==='patrol')suspicion(-dt*.45);if(state.toast>0){state.toast-=dt;if(state.toast<=0)$('toast').classList.remove('visible')}}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.045);update(dt);composer.render()}animate();
-function start(){initAudio();audio?.resume();camera.rotation.set(0,0,0);camera.position.set(0,1.68,3.8);state.started=true;$('cover').classList.add('hidden');renderer.domElement.requestPointerLock?.();notify('Morning duties are underway. Keep working, learn the house, and stay unnoticed.');updateObjective()}
+function start(){initAudio();audio?.resume();state.started=true;$('cover').classList.add('hidden');renderer.domElement.requestPointerLock?.();notify('Morning duties are underway. Keep working, learn the house, and stay unnoticed.');updateObjective()}
 window.__HOLLOW_HOUSE_BOOT__ ||= {start:null,requested:false};window.__HOLLOW_HOUSE_BOOT__.start=start;if(window.__HOLLOW_HOUSE_BOOT__.requested)start();$('closeJournal').addEventListener('click',()=>$('journal').classList.add('hidden'));$('boardButton').addEventListener('click',openBoard);$('closeDialogue').addEventListener('click',closePanels);$('closeBoard').addEventListener('click',closePanels);$('presentEvidence').addEventListener('click',showEvidenceToSuspect);$('askQuestion').addEventListener('click',askSuspectQuestion);$('linkCards').addEventListener('click',connectBoardCards);$('resumeButton').addEventListener('click',resume);$('restartButton').addEventListener('click',()=>location.reload());$('againButton').addEventListener('click',()=>location.reload());
 function pause(){if(!state.started||state.ended)return;state.paused=true;$('pause').classList.remove('hidden');document.exitPointerLock?.()}function resume(){state.paused=false;$('pause').classList.add('hidden');renderer.domElement.requestPointerLock?.()}
 document.addEventListener('pointerlockchange',()=>{
