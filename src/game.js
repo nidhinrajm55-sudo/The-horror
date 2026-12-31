@@ -109,7 +109,8 @@ cube(-4.4,1.6,-6.08,3.2,3.2,.22,M.plaster);cube(4.4,1.6,-6.08,3.2,3.2,.22,M.plas
 cube(-3.8,1.6,6.05,4.2,3.2,.22,M.plaster);cube(4.2,1.6,6.05,3.6,3.2,.22,M.plaster);
 // Entrance door and timber wall panels.
 cube(0,1.3,5.9,1.3,2.6,.18,M.panel,false,'front entrance');for(const x of [-5,-3,-1,1,3,5])cube(x,.8,5.82,.08,1.6,.12,M.panel,false);
-for(const z of [-4,-2,0,2,4]){cube(-5.83,1,z,.12,2,.95,M.panel,false);cube(5.83,1,z,.12,2,.95,M.panel,false)}
+// Side-wall panelling must stop before the central room-to-room opening (z = 0).
+for(const z of [-4,-2,2,4]){cube(-5.83,1,z,.12,2,.95,M.panel,false);cube(5.83,1,z,.12,2,.95,M.panel,false)}
 // Dining room.
 cube(0,.02,0,7,.025,5,M.rug,false);cube(-.8,.95,-.3,3.7,.18,1.7,M.panel);for(const x of [-2.3,.7])for(const z of [-.9,.3])cube(x,.46,z,.15,.9,.15,M.dark);
 for(const [x,z] of [[-2.8,-.2],[1.2,-.2],[-2.8,1.5],[1.2,1.5]]){cube(x,.5,z,.65,.9,.65,M.panel);cube(x,1,z,.72,.15,.72,M.cloth)}
