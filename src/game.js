@@ -53,6 +53,8 @@ room(0,0,12,12);room(0,-13,12,12);room(13,0,12,12);room(-13,0,12,12);room(0,13,1
   // Shallow raised wall panels with layered rails; these read as joinery, not primitive blocks.
   for(let i=0;i<4;i++){
    const px=rx-4.45+i*2.95;
+   // Keep the central 3.2 m passage clear; never place decorative panels across a doorway.
+   if(Math.abs(px)<2.0) continue;
    for(const side of [-1,1]){
     const z=rz+side*5.84;
     beam(px,1.42,z,2.25,1.72,.075,darkOak);
