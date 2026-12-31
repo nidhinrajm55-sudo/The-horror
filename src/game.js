@@ -103,7 +103,7 @@ function playVossAnimation(mode){const expression=mode==='chase'?'angry':mode===
 // A brief, authored apparition punctuates the first cold-room investigation.
 const apparition=voss.clone(true);apparition.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.72;o.material.color.set(0x8e2528);o.material.emissive=new THREE.Color(0x4a080b);o.material.emissiveIntensity=1.4}});apparition.scale.setScalar(.92);apparition.visible=false;scene.add(apparition);
 // Flashlight.
-const flashlight=new THREE.SpotLight(0xf1f4ed,38,28,Math.PI/8,.72,2);flashlight.castShadow=false;camera.add(flashlight);flashlight.position.set(.16,-.14,-.1);flashlight.target.position.set(0,0,-1);camera.add(flashlight.target);const flashlightSpill=new THREE.SpotLight(0xdce6e8,9,17,Math.PI/5,.92,2);camera.add(flashlightSpill);flashlightSpill.position.set(.12,-.12,-.08);flashlightSpill.target.position.set(0,0,-1);camera.add(flashlightSpill.target);scene.add(camera);
+const flashlight=new THREE.SpotLight(0xf1f4ed,0,28,Math.PI/8,.72,2);flashlight.visible=false;flashlight.castShadow=false;camera.add(flashlight);flashlight.position.set(.16,-.14,-.1);flashlight.target.position.set(0,0,-1);camera.add(flashlight.target);const flashlightSpill=new THREE.SpotLight(0xdce6e8,0,17,Math.PI/5,.92,2);flashlightSpill.visible=false;camera.add(flashlightSpill);flashlightSpill.position.set(.12,-.12,-.08);flashlightSpill.target.position.set(0,0,-1);camera.add(flashlightSpill.target);scene.add(camera);
 // Web Audio ambience and original synthesized footsteps.
 let audio=null,master=null,vossPanner=null,vossBreathGain=null;function initAudio(){if(audio)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audio=new C();master=audio.createGain();master.gain.value=.32;master.connect(audio.destination);for(const [freq,type,gain] of [[47,'sine',.05],[73,'triangle',.012]]){const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.value=gain;o.connect(g).connect(master);o.start()}vossPanner=audio.createPanner();vossPanner.panningModel='HRTF';vossPanner.distanceModel='inverse';vossPanner.refDistance=1.8;vossPanner.maxDistance=24;vossPanner.rolloffFactor=1.25;vossPanner.connect(master);const breath=audio.createOscillator();breath.type='sawtooth';breath.frequency.value=31;vossBreathGain=audio.createGain();vossBreathGain.gain.value=.00001;breath.connect(vossBreathGain).connect(vossPanner);breath.start()}
 function tone(freq,duration=.12,type='sine',volume=.05){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime);g.gain.setValueAtTime(volume,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);o.connect(g).connect(master);o.start();o.stop(audio.currentTime+duration)}
@@ -150,16 +150,38 @@ function moveVoss(dt,target,speed){
   voss.rotation.y=Math.atan2(dx,dz);
   return false;
 }
-function updateAI(dt){if(!state.started||state.paused||state.ended)return;if(vossPanner&&audio){const p=voss.position;vossPanner.positionX.setTargetAtTime(p.x,audio.currentTime,.08);vossPanner.positionY.setTargetAtTime(1.5,audio.currentTime,.08);vossPanner.positionZ.setTargetAtTime(p.z,audio.currentTime,.08);vossBreathGain.gain.setTargetAtTime(state.ai==='chase'?.018:state.ai==='investigate'?.008:.00001,audio.currentTime,.35)}const player=camera.position.clone();player.y=0;const dist=voss.position.distanceTo(player),seen=visible();if(state.hidden&&!state.hideCompromised&&state.ai==='chase'){setAI('search',state.hideReturn||player);state.searchUntil=state.elapsed+5}if(seen){state.lastSeen=state.elapsed;setAI('chase',player);if(state.alertCooldown<=0){suspicion(8,'The masked figure caught a glimpse of you.');state.alertCooldown=3}}else if(state.ai==='chase'&&state.elapsed-state.lastSeen>4){setAI('search',player);state.searchUntil=state.elapsed+5}
-if(state.noise>42&&dist<14&&state.ai!=='chase'){setAI('investigate',player)}
-if(state.ai==='chase'){moveVoss(dt,player,2.15);if(dist<1.25&&canGrabPlayer(state.hidden,state.hideCompromised)){suspicion(30,'The figure grabbed your sleeve. Get away!');setAI('search',new THREE.Vector3(13,0,-4));state.searchUntil=state.elapsed+5}}
-else if(state.ai==='investigate'){if(moveVoss(dt,state.investigate||player,1.35)||dist<2.2){state.ai='search';state.searchUntil=state.elapsed+3}}
-else if(state.ai==='search'){if(state.elapsed<state.searchUntil)moveVoss(dt,state.investigate||patrol[0],1);else setAI('patrol')}
-else if(moveVoss(dt,patrol[state.patrolIndex],.72))state.patrolIndex=(state.patrolIndex+1)%patrol.length;
-if(state.ai==='chase'){state.heartbeat+=dt;if(state.heartbeat>.62){state.heartbeat=0;tone(58,.2,'sine',.075)}}else state.heartbeat=0;
-if(vossMixer)vossMixer.update(dt);if(!vossModelReady){voss.position.y=Math.sin(state.elapsed*5.5)*(state.ai==='patrol'?.025:.045);leftArm.rotation.x=Math.sin(state.elapsed*5.5)*.42;rightArm.rotation.x=-Math.sin(state.elapsed*5.5)*.42;}
-$('vignette').classList.toggle('alert',state.ai==='chase');
-state.alertCooldown=Math.max(0,state.alertCooldown-dt);state.noise=Math.max(0,state.noise-dt*20);$('noiseValue').textContent=state.noise>60?'LOUD':state.noise>25?'HEARD':'QUIET'}
+function updateAI(dt){
+  if(!state.started||state.paused||state.ended)return;
+  // Day-shift cover: the masked butcher is a worker with his own routine,
+  // not an enemy that hunts the apprentice for being visible or making noise.
+  if(vossPanner&&audio){
+    const p=voss.position;
+    vossPanner.positionX.setTargetAtTime(p.x,audio.currentTime,.08);
+    vossPanner.positionY.setTargetAtTime(1.5,audio.currentTime,.08);
+    vossPanner.positionZ.setTargetAtTime(p.z,audio.currentTime,.08);
+    vossBreathGain.gain.setTargetAtTime(.00001,audio.currentTime,.25);
+  }
+  if(state.ai!=='patrol'){
+    state.ai='patrol';
+    playVossAnimation('patrol');
+  }
+  const target=patrol[state.patrolIndex];
+  if(target&&moveVoss(dt,target,.48)){
+    state.patrolIndex=(state.patrolIndex+1)%patrol.length;
+    vossPathGoal=null;
+  }
+  if(vossMixer)vossMixer.update(dt);
+  if(!vossModelReady){
+    voss.position.y=Math.sin(state.elapsed*1.8)*.012;
+    leftArm.rotation.x=Math.sin(state.elapsed*.8)*.08;
+    rightArm.rotation.x=-Math.sin(state.elapsed*.8)*.08;
+  }
+  $('vignette').classList.remove('alert');
+  state.heartbeat=0;
+  state.alertCooldown=0;
+  state.noise=Math.max(0,state.noise-dt*28);
+  $('noiseValue').textContent='QUIET';
+}
 function update(dt){if(!state.started||state.paused||state.ended)return;state.elapsed+=dt;if(state.scareTimer>0){state.scareTimer-=dt;if(state.scareTimer<=0)apparition.visible=false}if(!state.scarePlayed&&state.elapsed>24&&camera.position.z>12&&camera.position.x<0&&!state.hidden){state.scarePlayed=true;apparition.position.set(-3.9,0,10.9);apparition.rotation.y=Math.PI;apparition.visible=true;state.scareTimer=1.35;sting();notify('Something moved behind the cold-room glass.');camera.rotation.x=THREE.MathUtils.clamp(camera.rotation.x+.12,-1.22,1.22)}const shiftMinutes=630+Math.floor(state.elapsed/60);$('clock').textContent=String(Math.floor(shiftMinutes/60)).padStart(2,'0')+':'+String(shiftMinutes%60).padStart(2,'0')+' AM';for(const f of flickers)f.light.intensity=f.base*(.82+Math.random()*.28);chandelier.intensity=2.5+Math.sin(state.elapsed*1.2)*.16;
 camera.getWorldDirection(forward);forward.y=0;forward.normalize();right.crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();move.set(0,0,0);if(keys.KeyW||keys.ArrowUp)move.add(forward);if(keys.KeyS||keys.ArrowDown)move.sub(forward);if(keys.KeyD||keys.ArrowRight)move.add(right);if(keys.KeyA||keys.ArrowLeft)move.sub(right);
 if(move.lengthSq()&&!state.hidden){move.normalize();const sneak=state.sneak||keys.ShiftLeft||keys.ShiftRight,sprinting=(keys.ControlLeft||keys.ControlRight)&&!sneak&&state.stamina>1,speed=sneak?1.65:sprinting?5.05:3.15;const step=dt*speed,nextX=camera.position.x+move.x*step,nextZ=camera.position.z+move.z*step;
@@ -175,6 +197,6 @@ document.addEventListener('pointerlockchange',()=>{
   locked=document.pointerLockElement===renderer.domElement;
   if(state.started&&!state.paused&&!state.ended&&!locked&&!matchMedia('(pointer:coarse)').matches)pause();
 });document.addEventListener('mousemove',e=>{if(locked&&state.started&&!state.paused){camera.rotation.y-=e.movementX*.0021;camera.rotation.x=THREE.MathUtils.clamp(camera.rotation.x-e.movementY*.0018,-1.22,1.22)}});
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact();if(e.code==='KeyB'&&!state.paused)openBoard();if(e.code==='Escape'&&(!$('dialoguePanel').classList.contains('hidden')||!$('boardPanel').classList.contains('hidden'))){closePanels();return}if(e.code==='KeyF'){state.flash=!state.flash;flashlight.visible=state.flash;notify(state.flash?'Flashlight on.':'Flashlight off.')}if(e.code==='Tab'){e.preventDefault();$('journal').classList.toggle('hidden')}if(e.code==='Escape'){if(state.paused)resume();else pause()}});addEventListener('keyup',e=>keys[e.code]=false);renderer.domElement.addEventListener('click',()=>{if(state.started&&!locked&&!state.paused)renderer.domElement.requestPointerLock?.()});
-if(matchMedia('(pointer:coarse)').matches){$('mobileControls').classList.remove('hidden');$('mobileInteract').addEventListener('click',interact);$('mobileFlash').addEventListener('click',()=>{state.flash=!state.flash;flashlight.visible=state.flash});$('mobileCrouch').addEventListener('touchstart',e=>{e.preventDefault();state.sneak=true});$('mobileCrouch').addEventListener('touchend',()=>state.sneak=false);const joy=$('joystick'),stick=$('stick');let active=false;joy.addEventListener('pointerdown',e=>{active=true;joy.setPointerCapture(e.pointerId)});joy.addEventListener('pointermove',e=>{if(!active)return;const r=joy.getBoundingClientRect(),x=THREE.MathUtils.clamp(e.clientX-r.left-r.width/2,-32,32),y=THREE.MathUtils.clamp(e.clientY-r.top-r.height/2,-32,32);stick.style.transform='translate('+x+'px,'+y+'px)';keys.KeyW=y<-8;keys.KeyS=y>8;keys.KeyA=x<-8;keys.KeyD=x>8});joy.addEventListener('pointerup',()=>{active=false;stick.style.transform='';keys.KeyW=keys.KeyS=keys.KeyA=keys.KeyD=false})}
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact();if(e.code==='KeyB'&&!state.paused)openBoard();if(e.code==='Escape'&&(!$('dialoguePanel').classList.contains('hidden')||!$('boardPanel').classList.contains('hidden'))){closePanels();return}if(e.code==='Tab'){e.preventDefault();$('journal').classList.toggle('hidden')}if(e.code==='Escape'){if(state.paused)resume();else pause()}});addEventListener('keyup',e=>keys[e.code]=false);renderer.domElement.addEventListener('click',()=>{if(state.started&&!locked&&!state.paused)renderer.domElement.requestPointerLock?.()});
+if(matchMedia('(pointer:coarse)').matches){$('mobileControls').classList.remove('hidden');$('mobileInteract').addEventListener('click',interact);$('mobileCrouch').addEventListener('touchstart',e=>{e.preventDefault();state.sneak=true});$('mobileCrouch').addEventListener('touchend',()=>state.sneak=false);const joy=$('joystick'),stick=$('stick');let active=false;joy.addEventListener('pointerdown',e=>{active=true;joy.setPointerCapture(e.pointerId)});joy.addEventListener('pointermove',e=>{if(!active)return;const r=joy.getBoundingClientRect(),x=THREE.MathUtils.clamp(e.clientX-r.left-r.width/2,-32,32),y=THREE.MathUtils.clamp(e.clientY-r.top-r.height/2,-32,32);stick.style.transform='translate('+x+'px,'+y+'px)';keys.KeyW=y<-8;keys.KeyS=y>8;keys.KeyA=x<-8;keys.KeyD=x>8});joy.addEventListener('pointerup',()=>{active=false;stick.style.transform='';keys.KeyW=keys.KeyS=keys.KeyA=keys.KeyD=false})}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight)});refreshJournal();
